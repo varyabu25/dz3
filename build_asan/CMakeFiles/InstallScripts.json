@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/varyabubenkova/projects/dz3/build_asan/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

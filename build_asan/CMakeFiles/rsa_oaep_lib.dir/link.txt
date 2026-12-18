@@ -1,0 +1,2 @@
+/usr/bin/ar qc librsa_oaep_lib.a CMakeFiles/rsa_oaep_lib.dir/src/rsa_oaep.cpp.o CMakeFiles/rsa_oaep_lib.dir/src/bench.cpp.o
+/usr/bin/ranlib librsa_oaep_lib.a
