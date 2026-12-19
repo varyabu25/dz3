@@ -42,7 +42,7 @@ void test_roundtrip_100() {
         CHECK(std::memcmp(pt, msg.data(), msg.size()) == 0);
 
         rsa_oaep_lab::free_buffer(ct);
-        rsa_oaep_lab::free_buffer(pt);
+        rsa_oaep_lab::free_buffer_secure(pt, pt_len);
     }
     rsa_oaep_lab::free_keypair(kp);
 }
@@ -146,7 +146,7 @@ void test_boundary_lengths() {
         std::size_t ct_len = 0;
         bool enc_ok = rsa_oaep_lab::encrypt_oaep(
             kp.pkey, pt_in.data(), pt_in.size(), "SHA-256", &ct, &ct_len);
-        if (len == 1 || len == max_len) {
+        if (len == 0 || len == 1 || len == max_len) {
             CHECK(enc_ok);
         }
         if (len == max_len + 1) {
@@ -158,7 +158,7 @@ void test_boundary_lengths() {
             CHECK(rsa_oaep_lab::decrypt_oaep(kp.pkey, ct, ct_len, "SHA-256",
                                              &pt, &pt_len));
             CHECK_EQ(pt_len, len);
-            rsa_oaep_lab::free_buffer(pt);
+            rsa_oaep_lab::free_buffer_secure(pt, pt_len);
             rsa_oaep_lab::free_buffer(ct);
         }
     }
