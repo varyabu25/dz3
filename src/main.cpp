@@ -93,7 +93,7 @@ int main() {
                 (pt_len == std::strlen(msg) &&
                  std::memcmp(pt, msg, pt_len) == 0) ? "OK" : "FAIL");
     free_buffer(ct);
-    free_buffer(pt);
+    free_buffer_secure(pt, pt_len);
 
     const std::size_t max_len = max_plaintext_len(2048, "SHA-256");
     struct Scale { const char* name; std::size_t ops; };
@@ -117,8 +117,12 @@ int main() {
 
     bench_whole_vs_chunked(kp.pkey, "SHA-256", 1000);
 
+    BenchResult st = bench_encrypt(kp.pkey, "SHA-256", max_len, 5000);
     BenchResult mt = bench_encrypt_mt(kp.pkey, "SHA-256", max_len, 5000, 4);
-    std::printf("\nmt encrypt (4 threads, 5000 ops): %.3f ms\n", mt.elapsed_ms);
+    std::printf("\n--- single vs multi-thread (5000 ops) ---\n");
+    std::printf("st (1 thread): %10.3f ms\n", st.elapsed_ms);
+    std::printf("mt (4 threads): %10.3f ms\n", mt.elapsed_ms);
+    std::printf("speedup: %.2fx\n", st.elapsed_ms / mt.elapsed_ms);
 
     BenchResult s256 = bench_encrypt(kp.pkey, "SHA-256", max_len, 2000);
     BenchResult s1 = bench_encrypt(kp.pkey, "SHA-1", max_len, 2000);
@@ -128,6 +132,39 @@ int main() {
     std::printf("SHA-1:   %.3f ms, max=%zu\n", s1.elapsed_ms,
                 max_plaintext_len(2048, "SHA-1"));
 
+    std::printf("\npeak RSS (VmHWM): %zu KB\n", get_peak_rss_kb());
+
+    // Экстраполяция на 100 МБ и 500 МБ
+    const double enc_ms_per_op = s256.elapsed_ms / 2000.0;
+    BenchResult dec_sample = bench_decrypt(kp.pkey, "SHA-256", max_len, 2000);
+    const double dec_ms_per_op = dec_sample.elapsed_ms / 2000.0;
+    const double ops_100mb = 100.0 * 1024 * 1024 / static_cast<double>(max_len);
+    const double ops_500mb = 500.0 * 1024 * 1024 / static_cast<double>(max_len);
+    std::printf("\n--- extrapolation to large volumes ---\n");
+    std::printf("enc ms/op: %.4f, dec ms/op: %.4f\n", enc_ms_per_op, dec_ms_per_op);
+    std::printf("100 MB: %.0f ops -> encrypt %.1f s, decrypt %.1f s\n",
+                ops_100mb, ops_100mb * enc_ms_per_op / 1000.0,
+                ops_100mb * dec_ms_per_op / 1000.0);
+    std::printf("500 MB: %.0f ops -> encrypt %.1f s, decrypt %.1f s\n",
+                ops_500mb, ops_500mb * enc_ms_per_op / 1000.0,
+                ops_500mb * dec_ms_per_op / 1000.0);
+
     free_keypair(kp);
+
+    // Замер 3072 бит (по желанию — если быстро)
+    std::printf("\n--- bench 3072 ---\n");
+    BenchResult kg3 = bench_keygen(3072, 3);
+    std::printf("keygen 3072 (3 reps): %.3f ms, avg: %.3f ms\n",
+                kg3.elapsed_ms, kg3.elapsed_ms / kg3.operations);
+
+    KeyPair kp3;
+    if (generate_rsa_keypair(kp3, 3072)) {
+        BenchResult enc3 = bench_encrypt(kp3.pkey, "SHA-256",
+                                         max_plaintext_len(3072, "SHA-256"), 100);
+        std::printf("encrypt 3072 (100 ops): %.3f ms, avg: %.3f ms\n",
+                    enc3.elapsed_ms, enc3.elapsed_ms / enc3.operations);
+        free_keypair(kp3);
+    }
+
     return 0;
 }

@@ -19,4 +19,6 @@ BenchResult bench_encrypt_mt(const EVP_PKEY* pkey, const char* md_name,
                              std::size_t payload_len, std::size_t total_ops,
                              int threads);
 
+std::size_t get_peak_rss_kb();
+
 }  // namespace rsa_oaep_lab

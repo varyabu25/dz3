@@ -4,6 +4,7 @@
 #include <cstring>
 #include <openssl/err.h>
 #include <openssl/rsa.h>
+#include <openssl/crypto.h>
 
 namespace rsa_oaep_lab {
 
@@ -146,6 +147,13 @@ bool decrypt_oaep(const EVP_PKEY* pkey,
 }
 
 void free_buffer(unsigned char* buf) {
+    std::free(buf);
+}
+
+void free_buffer_secure(unsigned char* buf, std::size_t len) {
+    if (buf != nullptr && len > 0) {
+        OPENSSL_cleanse(buf, len);
+    }
     std::free(buf);
 }
 

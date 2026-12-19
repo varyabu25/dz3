@@ -5,6 +5,8 @@
 #include <cstdlib>
 #include <vector>
 #include <thread>
+#include <fstream>
+#include <string>
 
 namespace rsa_oaep_lab {
 
@@ -123,6 +125,17 @@ BenchResult bench_encrypt_mt(const EVP_PKEY* pkey, const char* md_name,
     r.elapsed_ms = ms_between(t0, t1);
     r.operations = per_thread * static_cast<std::size_t>(threads);
     return r;
+}
+
+std::size_t get_peak_rss_kb() {
+    std::ifstream f("/proc/self/status");
+    std::string line;
+    while (std::getline(f, line)) {
+        if (line.rfind("VmHWM:", 0) == 0) {
+            return static_cast<std::size_t>(std::stoul(line.substr(6)));
+        }
+    }
+    return 0;
 }
 
 }  // namespace rsa_oaep_lab

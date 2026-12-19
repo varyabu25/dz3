@@ -21,5 +21,6 @@ bool decrypt_oaep(const EVP_PKEY* pkey,
                   const char* md_name,
                   unsigned char** plaintext, std::size_t* plaintext_len);
 void free_buffer(unsigned char* buf);
+void free_buffer_secure(unsigned char* buf, std::size_t len);
 
 }  // namespace rsa_oaep_lab
