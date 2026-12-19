@@ -12,3 +12,4 @@ cmake -S . -B build
 cmake --build build
 ./build/rsa_oaep_tests
 ./build/rsa_oaep_app
+```

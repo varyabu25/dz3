@@ -12,7 +12,9 @@ namespace {
 
 const EVP_MD* resolve_md(const char* md_name) {
     if (md_name == nullptr) return nullptr;
-    return EVP_get_digestbyname(md_name);
+    if (std::strcmp(md_name, "SHA-256") == 0) return EVP_sha256();
+    if (std::strcmp(md_name, "SHA-1") == 0) return EVP_sha1();
+    return nullptr;
 }
 
 bool is_valid_md(const char* md_name) {
